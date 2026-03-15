@@ -1,0 +1,32 @@
+{% extends "admin/change_list.html" %}
+
+{% block content %}
+<div id="new-order-alert" style="display: none; background-color: #28a745; color: white; padding: 10px; margin-bottom: 20px; border-radius: 4px; text-align: center; font-weight: bold;">
+    🔔 Появился новый заказ! Страница обновится через 3 секунды...
+</div>
+
+{{ block.super }}
+
+<script>
+let lastOrderId = {{ cl.result_list.0.id|default:0 }};
+
+function checkNewOrders() {
+    fetch('/api/orders/?ordering=-created_at&limit=1')
+        .then(response => response.json())
+        .then(data => {
+            if (data.length > 0 && data[0].id > lastOrderId) {
+                const alert = document.getElementById('new-order-alert');
+                alert.style.display = 'block';
+                alert.innerHTML = `🔔 Новый заказ #${data[0].id}!`;
+                
+                setTimeout(() => {
+                    location.reload();
+                }, 3000);
+            }
+        })
+        .catch(error => console.error('Error checking orders:', error));
+}
+
+setInterval(checkNewOrders, 10000);
+</script>
+{% endblock %}
